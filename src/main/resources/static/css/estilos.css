@@ -1,0 +1,238 @@
+/* ==========================================
+   ESTILOS GLOBALES — Sistema de Motores SDLA
+   ========================================== */
+
+/* Fuente base para toda la página */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f6f9;
+}
+
+/* Navbar: sombra sutil */
+.navbar {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* ==========================================
+   TARJETAS DE ESTADÍSTICAS (Dashboard)
+   ========================================== */
+.card-stats {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    transition: transform 0.2s, box-shadow 0.2s;
+    height: 100%;
+}
+
+.card-stats:hover {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+}
+
+.card-stats .icon-circle {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 10px;
+    font-size: 24px;
+}
+
+/* Colores de iconos */
+.icon-primary { background: rgba(13, 110, 253, 0.1); color: #0d6efd; }
+.icon-success { background: rgba(25, 135, 84, 0.1); color: #198754; }
+.icon-warning { background: rgba(255, 193, 7, 0.1); color: #ffc107; }
+.icon-danger  { background: rgba(220, 53, 69, 0.1); color: #dc3545; }
+.icon-info    { background: rgba(13, 202, 240, 0.1); color: #0dcaf0; }
+
+.card-stats .stat-number {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin: 0;
+}
+
+.card-stats .stat-label {
+    font-size: 13px;
+    color: #6c757d;
+    font-weight: 500;
+    margin-top: 2px;
+}
+
+/* ==========================================
+   TARJETA DE BIENVENIDA (Dashboard)
+   ========================================== */
+.welcome-card {
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+    color: white;
+    padding: 28px 32px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+}
+
+.welcome-card h3 {
+    font-weight: 700;
+    font-size: 24px;
+    color: white;
+}
+
+.welcome-card p {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.welcome-card .btn-outline-light {
+    border-color: rgba(255, 255, 255, 0.5);
+    color: white;
+    transition: all 0.2s;
+}
+
+.welcome-card .btn-outline-light:hover {
+    background: white;
+    color: #0d6efd;
+    border-color: white;
+    transform: translateY(-2px);
+}
+
+/* ==========================================
+   TABLAS
+   ========================================== */
+.table th {
+    background: #f8f9fa;
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    color: #495057;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.table td {
+    vertical-align: middle;
+    font-size: 14px;
+}
+
+/* ==========================================
+   MODALES
+   ========================================== */
+.modal-content {
+    border-radius: 16px;
+    border: none;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.modal-header {
+    border-radius: 16px 16px 0 0;
+    padding: 20px 30px;
+}
+
+.modal-body {
+    padding: 30px;
+    background: #f8f9fa;
+}
+
+.modal-footer {
+    border-radius: 0 0 16px 16px;
+    padding: 20px 30px;
+    background: #fff;
+}
+
+/* ==========================================
+   TÍTULOS DE SECCIÓN (dentro de modales)
+   ========================================== */
+.section-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #6c757d;
+    margin-bottom: 15px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.section-title i {
+    margin-right: 8px;
+    color: #0d6efd;
+}
+
+/* ==========================================
+   FORMULARIOS
+   ========================================== */
+.form-label {
+    font-weight: 600;
+    font-size: 13px;
+    color: #495057;
+}
+
+.form-control, .form-select {
+    border-radius: 8px;
+    padding: 10px 14px;
+}
+
+/* ==========================================
+   BADGES DE ESTADOS
+   ========================================== */
+.badge-status {
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 20px;
+}
+
+/* ==========================================
+   CONTENEDORES DE GRÁFICOS
+   ========================================== */
+.chart-container {
+    position: relative;
+    height: 350px;
+    width: 100%;
+}
+
+/* ==========================================
+   HEADER DEL MOTOR (ficha)
+   ========================================== */
+.motor-header {
+    background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+    border-radius: 16px;
+    padding: 24px 32px;
+    color: white;
+    margin-bottom: 24px;
+}
+
+.motor-code {
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.motor-name {
+    font-size: 18px;
+    opacity: 0.9;
+}
+
+.header-status {
+    display: inline-block;
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.header-status.operativo { background: rgba(255,255,255,0.2); color: white; }
+.header-status.mantenimiento { background: rgba(255,193,7,0.3); color: #ffc107; }
+.header-status.fuera { background: rgba(220,53,69,0.3); color: #dc3545; }
+
+/* ==========================================
+   INFO CARD (ficha del motor)
+   ========================================== */
+.info-card {
+    border-radius: 16px;
+    border: none;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+}
+
+.motor-data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f0f0f0;
+}

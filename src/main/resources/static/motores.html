@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Motores | SDLA</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body class="bg-light">
+
+<!-- ================= NAVBAR RESPONSIVO ================= -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow">
+    <div class="container-fluid">
+        <!-- Logo -->
+        <a class="navbar-brand fw-bold" href="index.html">
+            <i class="bi bi-lightning-charge-fill"></i> SDLA
+        </a>
+
+        <!-- Botón de hamburguesa (para móviles) -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Menú colapsable -->
+        <div class="collapse navbar-collapse" id="navbar">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="index.html"><i class="bi bi-house-fill"></i> Inicio</a></li>
+                <li class="nav-item"><a class="nav-link" href="motores.html"><i class="bi bi-gear-fill"></i> Motores</a></li>
+                <li class="nav-item"><a class="nav-link" href="mantenimiento.html"><i class="bi bi-tools"></i> Mantenimiento</a></li>
+                <li class="nav-item"><a class="nav-link" href="megados.html"><i class="bi bi-clipboard-data-fill"></i> Megados</a></li>
+
+                <!-- Menú desplegable de Áreas -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-building"></i> Áreas
+                    </a>
+                    <ul class="dropdown-menu" id="menuAreas">
+                        <!-- Se llena dinámicamente con api.js -->
+                    </ul>
+                </li>
+
+                <!-- Menú de Usuarios (Se oculta si no es Admin) -->
+                <li class="nav-item" id="menuUsuarios" style="display: none;">
+                    <a class="nav-link" href="usuarios.html"><i class="bi bi-person-gear"></i> Usuarios</a>
+                </li>
+            </ul>
+
+            <!-- Perfil de Usuario (Derecha) -->
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle text-white" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle"></i>
+                        <span id="nombreUsuarioNav">Usuario</span>
+                        <span class="badge bg-warning text-dark ms-1" id="rolUsuarioNav">Rol</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a class="dropdown-item text-danger" href="#" onclick="cerrarSesion()">
+                                <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<!-- ================= FIN NAVBAR ================= -->
+
+<div class="container-fluid px-4 mt-4">
+    <!-- Título -->
+    <div class="row align-items-center mb-4">
+        <div class="col-lg-8">
+            <h2 class="fw-bold"><i class="bi bi-gear-fill"></i> Gestión de Motores</h2>
+            <p class="text-secondary mb-0">Administración general de todos los motores de la planta.</p>
+        </div>
+        <div class="col-lg-4 text-end">
+            <button class="btn btn-success btn-lg shadow-sm" onclick="nuevoMotor()">
+                <i class="bi bi-plus-circle"></i> Nuevo Motor
+            </button>
+        </div>
+    </div>
+
+    <!-- TARJETAS DE ANÁLISIS (KPIs) -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="card-stats card text-center p-3">
+                <div class="icon-circle icon-primary"><i class="bi bi-gear-fill"></i></div>
+                <p class="stat-number" id="kpiTotal">0</p>
+                <p class="stat-label">Total Motores</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card-stats card text-center p-3">
+                <div class="icon-circle icon-success"><i class="bi bi-check-circle-fill"></i></div>
+                <p class="stat-number" id="kpiOperativos">0</p>
+                <p class="stat-label">Operativos</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card-stats card text-center p-3">
+                <div class="icon-circle icon-warning"><i class="bi bi-tools"></i></div>
+                <p class="stat-number" id="kpiMantenimiento">0</p>
+                <p class="stat-label">En Mantenimiento</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card-stats card text-center p-3">
+                <div class="icon-circle icon-danger"><i class="bi bi-lightning-charge-fill"></i></div>
+                <p class="stat-number" id="kpiVFD">0</p>
+                <p class="stat-label">Con VFD</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLA DE MOTORES -->
+    <div class="bg-white rounded shadow-sm p-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0"><i class="bi bi-table"></i> Lista General</h5>
+            <div style="width: 300px;">
+                <input type="text" id="buscarMotor" class="form-control" placeholder="Buscar por código o equipo..." onkeyup="filtrarMotores()">
+            </div>
+        </div>
+
+        <!-- table-responsive permite scroll horizontal en pantallas pequeñas -->
+        <div class="table-responsive">
+            <table class="table table-hover align-middle text-nowrap" style="font-size: 13px;">
+                <thead class="table-primary">
+                <tr>
+                    <th>Código</th>
+                    <th>Equipo</th>
+                    <th>Área</th>
+                    <th>Marca</th>
+                    <th>Modelo</th>
+                    <th>Potencia (HP/kW)</th>
+                    <th>Voltaje</th>
+                    <th>Amperaje</th>
+                    <th>RPM / Hz</th>
+                    <th>VFD</th>
+                    <th>Tipo Arranque</th>
+                    <th>Estado</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+                </thead>
+                <tbody id="tablaMotores"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL MOTOR -->
+<div class="modal fade" id="modalMotor" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="tituloModalMotor">Nuevo Motor</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formMotor">
+                    <input type="hidden" id="id_motor">
+                    <div class="row g-3">
+                        <div class="col-md-4"><label class="form-label">Código *</label><input id="codigo_equipo" type="text" class="form-control" required></div>
+                        <div class="col-md-4"><label class="form-label">Equipo *</label><input id="equipo" type="text" class="form-control" required></div>
+                        <div class="col-md-4"><label class="form-label">Área *</label><select id="id_area" class="form-select" required></select></div>
+
+                        <div class="col-md-4"><label class="form-label">Marca</label><input id="marca" type="text" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label">Modelo</label><input id="modelo" type="text" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label">Potencia</label><input id="potencia" type="text" class="form-control" placeholder="Ej: 15 HP"></div>
+
+                        <div class="col-md-4"><label class="form-label">Potencia (kW)</label><input id="potencia_kw" type="number" step="0.01" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label">Voltaje</label><input id="voltaje" type="text" class="form-control" placeholder="Ej: 440V"></div>
+                        <div class="col-md-4"><label class="form-label">Amperaje</label><input id="amperaje" type="text" class="form-control" placeholder="Ej: 20A"></div>
+
+                        <div class="col-md-4"><label class="form-label">RPM</label><input id="rpm" type="number" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label">Frecuencia (Hz)</label><input id="frecuencia_hz" type="number" class="form-control" value="60"></div>
+                        <div class="col-md-4"><label class="form-label">Estado Operativo</label>
+                            <select id="estado_operativo" class="form-select">
+                                <option value="Operativo">Operativo</option>
+                                <option value="Mantenimiento">Mantenimiento</option>
+                                <option value="Fuera de servicio">Fuera de servicio</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4"><label class="form-label">¿Tiene VFD?</label>
+                            <select id="tiene_vfd" class="form-select">
+                                <option value="false">NO</option>
+                                <option value="true">SÍ</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4"><label class="form-label">Tipo de Arranque</label>
+                            <input id="tipo_arranque" type="text" class="form-control" placeholder="Ej: Directo">
+                        </div>
+                        <div class="col-md-12"><label class="form-label">Observaciones</label><textarea id="observaciones" class="form-control" rows="2"></textarea></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button class="btn btn-success" onclick="guardarMotor()">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/motores.js"></script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Órdenes de Mantenimiento | SDLA</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body class="bg-light">
+<!-- ================= NAVBAR RESPONSIVO ================= -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow">
+    <div class="container-fluid">
+        <!-- Logo -->
+        <a class="navbar-brand fw-bold" href="index.html">
+            <i class="bi bi-lightning-charge-fill"></i> SDLA
+        </a>
+
+        <!-- Botón de hamburguesa (para móviles) -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Menú colapsable -->
+        <div class="collapse navbar-collapse" id="navbar">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="index.html"><i class="bi bi-house-fill"></i> Inicio</a></li>
+                <li class="nav-item"><a class="nav-link" href="motores.html"><i class="bi bi-gear-fill"></i> Motores</a></li>
+                <li class="nav-item"><a class="nav-link" href="mantenimiento.html"><i class="bi bi-tools"></i> Mantenimiento</a></li>
+                <li class="nav-item"><a class="nav-link" href="megados.html"><i class="bi bi-clipboard-data-fill"></i> Megados</a></li>
+
+                <!-- Menú desplegable de Áreas -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-building"></i> Áreas
+                    </a>
+                    <ul class="dropdown-menu" id="menuAreas">
+                        <!-- Se llena dinámicamente con api.js -->
+                    </ul>
+                </li>
+
+                <!-- Menú de Usuarios (Se oculta si no es Admin) -->
+                <li class="nav-item" id="menuUsuarios" style="display: none;">
+                    <a class="nav-link" href="usuarios.html"><i class="bi bi-person-gear"></i> Usuarios</a>
+                </li>
+            </ul>
+
+            <!-- Perfil de Usuario (Derecha) -->
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle text-white" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle"></i>
+                        <span id="nombreUsuarioNav">Usuario</span>
+                        <span class="badge bg-warning text-dark ms-1" id="rolUsuarioNav">Rol</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a class="dropdown-item text-danger" href="#" onclick="cerrarSesion()">
+                                <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<!-- ================= FIN NAVBAR ================= -->
+
+<div class="container-fluid px-4 mt-4">
+    <div class="row align-items-center mb-4">
+        <div class="col-lg-8">
+            <h2 class="fw-bold"><i class="bi bi-tools"></i> Órdenes de Trabajo (Mantenimiento)</h2>
+            <p class="text-secondary mb-0">Gestión de reportes de mantenimiento según el formato de campo.</p>
+        </div>
+        <div class="col-lg-4 text-end">
+            <button class="btn btn-success btn-lg shadow-sm" onclick="nuevaOrden()"><i class="bi bi-plus-circle"></i> Nueva OT</button>
+        </div>
+    </div>
+
+    <!-- TABLA DE ÓRDENES -->
+    <div class="bg-white rounded shadow-sm p-3">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle text-nowrap" style="font-size: 13px;">
+                <thead class="table-dark">
+                <tr>
+                    <th>N° OT</th><th>Fecha Rep.</th><th>Área / Equipo</th>
+                    <th>Tipo Mantto</th><th>Sistema</th><th>Fecha Plan.</th>
+                    <th>Estado</th><th>Téc. Líder</th><th class="text-center">Acciones</th>
+                </tr>
+                </thead>
+                <tbody id="tablaMantenimientos"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CREAR/EDITAR OT (Formato Campo) -->
+<div class="modal fade" id="modalMantenimiento" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title" id="tituloModalMantenimiento">Registrar Orden de Trabajo</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body bg-light">
+                <form id="formMantenimiento">
+                    <input type="hidden" id="id_mantenimiento">
+
+                    <!-- SECCIÓN 1: DATOS PRINCIPALES -->
+                    <div class="card mb-3 border-0 shadow-sm">
+                        <div class="card-header bg-white fw-bold text-primary"><i class="bi bi-file-earmark-text"></i> 1. Datos de la Orden</div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-3"><label class="form-label">N° OT</label><input type="text" id="numero_ot" class="form-control" placeholder="Ej: 501"></div>
+                                <div class="col-md-3"><label class="form-label">Fecha Reporte</label><input type="date" id="fecha_reporte" class="form-control"></div>
+                                <div class="col-md-3"><label class="form-label">Área / Equipo *</label><select id="id_motor" class="form-select" required></select></div>
+                                <div class="col-md-3"><label class="form-label">Técnico Líder</label><input type="text" id="tecnico_lider" class="form-control" placeholder="Nombre del técnico"></div>
+
+                                <div class="col-md-4"><label class="form-label">Tipo Mantto</label>
+                                    <select id="tipo_mantenimiento" class="form-select">
+                                        <option value="MONITOREO CONDICIONES">MONITOREO CONDICIONES</option>
+                                        <option value="PREVENTIVO">PREVENTIVO</option>
+                                        <option value="CORRECTIVO">CORRECTIVO</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4"><label class="form-label">Tipo Actividad</label>
+                                    <select id="tipo_actividad" class="form-select">
+                                        <option value="NO PROGRAMADO">NO PROGRAMADO</option>
+                                        <option value="PROGRAMADO">PROGRAMADO</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4"><label class="form-label">Sistema</label><input type="text" id="sistema" class="form-control" placeholder="Ej: MAT DESGASTE"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECCIÓN 2: TIEMPOS Y ESTADO -->
+                    <div class="card mb-3 border-0 shadow-sm">
+                        <div class="card-header bg-white fw-bold text-primary"><i class="bi bi-clock-history"></i> 2. Tiempos y Estado</div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-4"><label class="form-label">Fecha Planificada (Inicio)</label><input type="datetime-local" id="fecha_planificada" class="form-control"></div>
+                                <div class="col-md-4"><label class="form-label">Horas Mantto (Estimadas)</label><input type="number" step="0.5" id="horas_mantenimiento" class="form-control"></div>
+                                <div class="col-md-4"><label class="form-label">Estado OT</label>
+                                    <select id="estado_ot" class="form-select">
+                                        <option value="ABIERTO">ABIERTO</option>
+                                        <option value="CERRADO">CERRADO</option>
+                                        <option value="EN PROCESO">EN PROCESO</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4"><label class="form-label">Fecha Inicial Real</label><input type="datetime-local" id="fecha_inicial_real" class="form-control"></div>
+                                <div class="col-md-4"><label class="form-label">Fecha Final Real</label><input type="datetime-local" id="fecha_final_real" class="form-control"></div>
+                                <div class="col-md-4"><label class="form-label">Horas Reales</label><input type="number" step="0.5" id="horas_reales" class="form-control"></div>
+
+                                <div class="col-md-4"><label class="form-label">Horómetro</label><input type="number" step="0.1" id="horometro" class="form-control"></div>
+                                <div class="col-md-4"><label class="form-label">¿Requiere Parada?</label>
+                                    <select id="requiere_parada" class="form-select">
+                                        <option value="true">SÍ</option>
+                                        <option value="false">NO</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4"><label class="form-label">Hr Mto (24h)</label><input type="number" step="0.5" id="hr_mto_24" class="form-control"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECCIÓN 3: DETALLES DEL TRABAJO -->
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white fw-bold text-primary"><i class="bi bi-list-task"></i> 3. Detalle del Trabajo</div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label">Tarea de Mantenimiento (Descripción)</label>
+                                <textarea id="tarea_mantenimiento" class="form-control" rows="3" placeholder="Describa la tarea a realizar..."></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Operaciones (Paso a paso)</label>
+                                <textarea id="operaciones" class="form-control" rows="2" placeholder="1. Desmontaje... &#10;2. Inspección..."></textarea>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Materiales Utilizados</label>
+                                    <textarea id="materiales" class="form-control" rows="2" placeholder="Ej: 2 Chute, 1 Kit de sellos..."></textarea>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Personal / Técnicos</label>
+                                    <textarea id="personal" class="form-control" rows="2" placeholder="Ej: Juan Perez, Luis Gomez..."></textarea>
+                                </div>
+                            </div>
+                            <div class="mb-0">
+                                <label class="form-label">Backlog / Observaciones</label>
+                                <textarea id="backlog_observaciones" class="form-control" rows="2" placeholder="Pendientes o notas adicionales..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+            <div class="modal-footer bg-white">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button class="btn btn-primary" onclick="guardarOrden()"><i class="bi bi-save"></i> Guardar OT</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/mantenimiento.js"></script>
+</body>
+</html>

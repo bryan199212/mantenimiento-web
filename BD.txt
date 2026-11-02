@@ -1,0 +1,30 @@
+# ============================================
+# NOMBRE DE LA APLICACIÓN
+# ============================================
+spring.application.name=mantenimiento
+
+# ============================================
+# CONEXIÓN A POSTGRESQL
+# ============================================
+spring.datasource.url=jdbc:postgresql://localhost:5432/bd_motores
+spring.datasource.username=postgres
+spring.datasource.password=123456
+spring.datasource.driver-class-name=org.postgresql.Driver
+
+# ============================================
+# JPA / HIBERNATE
+# ============================================
+# update → Hibernate crea/actualiza las tablas automáticamente
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+
+# ============================================
+# SERVIDOR
+# ============================================
+server.port=8080
+
+# ============================================
+# LOGS (opcional, para ver errores claramente)
+# ============================================
+logging.level.org.springframework.security=OFF

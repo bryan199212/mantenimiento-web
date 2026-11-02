@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Usuarios | SDLA</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body class="bg-light">
+
+<!-- ================= NAVBAR RESPONSIVO ================= -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow">
+    <div class="container-fluid">
+        <!-- Logo -->
+        <a class="navbar-brand fw-bold" href="index.html">
+            <i class="bi bi-lightning-charge-fill"></i> SDLA
+        </a>
+
+        <!-- Botón de hamburguesa (para móviles) -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Menú colapsable -->
+        <div class="collapse navbar-collapse" id="navbar">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="index.html"><i class="bi bi-house-fill"></i> Inicio</a></li>
+                <li class="nav-item"><a class="nav-link" href="motores.html"><i class="bi bi-gear-fill"></i> Motores</a></li>
+                <li class="nav-item"><a class="nav-link" href="mantenimiento.html"><i class="bi bi-tools"></i> Mantenimiento</a></li>
+                <li class="nav-item"><a class="nav-link" href="megados.html"><i class="bi bi-clipboard-data-fill"></i> Megados</a></li>
+
+                <!-- Menú desplegable de Áreas -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-building"></i> Áreas
+                    </a>
+                    <ul class="dropdown-menu" id="menuAreas">
+                        <!-- Se llena dinámicamente con api.js -->
+                    </ul>
+                </li>
+
+                <!-- Menú de Usuarios (Se oculta si no es Admin) -->
+                <li class="nav-item" id="menuUsuarios" style="display: none;">
+                    <a class="nav-link" href="usuarios.html"><i class="bi bi-person-gear"></i> Usuarios</a>
+                </li>
+            </ul>
+
+            <!-- Perfil de Usuario (Derecha) -->
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle text-white" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle"></i>
+                        <span id="nombreUsuarioNav">Usuario</span>
+                        <span class="badge bg-warning text-dark ms-1" id="rolUsuarioNav">Rol</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a class="dropdown-item text-danger" href="#" onclick="cerrarSesion()">
+                                <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<!-- ================= FIN NAVBAR ================= -->
+
+<div class="container-fluid px-4 mt-4">
+    <div class="row align-items-center mb-4">
+        <div class="col-lg-8">
+            <h2 class="fw-bold"><i class="bi bi-person-gear"></i> Gestión de Usuarios</h2>
+            <p class="text-secondary mb-0">Administración de cuentas del sistema.</p>
+        </div>
+        <div class="col-lg-4 text-end">
+            <button class="btn btn-success btn-lg shadow-sm" onclick="nuevoUsuario()"><i class="bi bi-plus-circle"></i> Nuevo Usuario</button>
+        </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="card-stats card text-center p-3">
+                <div class="icon-circle icon-primary"><i class="bi bi-people-fill"></i></div>
+                <p class="stat-number" id="kpiTotalUsuarios">0</p>
+                <p class="stat-label">Total Usuarios</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card-stats card text-center p-3">
+                <div class="icon-circle icon-success"><i class="bi bi-check-circle-fill"></i></div>
+                <p class="stat-number" id="kpiActivos">0</p>
+                <p class="stat-label">Activos</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card-stats card text-center p-3">
+                <div class="icon-circle icon-danger"><i class="bi bi-x-circle-fill"></i></div>
+                <p class="stat-number" id="kpiInactivos">0</p>
+                <p class="stat-label">Inactivos</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card-stats card text-center p-3">
+                <div class="icon-circle icon-warning"><i class="bi bi-shield-lock-fill"></i></div>
+                <p class="stat-number" id="kpiAdmins">0</p>
+                <p class="stat-label">Administradores</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLA -->
+    <div class="bg-white rounded shadow-sm p-3">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle text-nowrap">
+                <thead class="table-primary">
+                <tr><th>Nombre Completo</th><th>Usuario</th><th>Rol</th><th>Estado</th><th class="text-center">Acciones</th></tr>
+                </thead>
+                <tbody id="tablaUsuarios"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL USUARIO -->
+<div class="modal fade" id="modalUsuario" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="tituloModalUsuario">Nuevo Usuario</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formUsuario">
+                    <input type="hidden" id="id_usuario">
+                    <div class="mb-3"><label class="form-label">Nombre Completo *</label><input type="text" id="nombre_completo" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label">Username *</label><input type="text" id="username" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label">Contraseña</label><input type="password" id="password" class="form-control" placeholder="Dejar vacío para mantener actual"></div>
+                    <div class="mb-3"><label class="form-label">Rol *</label><select id="id_rol" class="form-select" required></select></div>
+                    <div class="form-check">
+                        <input type="checkbox" id="activo" class="form-check-input" checked>
+                        <label class="form-check-label">Usuario activo</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button class="btn btn-success" onclick="guardarUsuario()">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/usuarios.js"></script>
+</body>
+</html>

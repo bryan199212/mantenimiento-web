@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ficha del Motor | SDLA</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="css/estilos.css">
+    <style>
+        .chart-container { position: relative; height: 300px; width: 100%; }
+        .info-card { border-radius: 16px; border: none; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+        .section-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; border-bottom: 3px solid #0d6efd; padding-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+        .motor-data-table td { padding: 12px 16px; border-bottom: 1px solid #f0f0f0; }
+        .motor-data-table .label { font-weight: 600; color: #6c757d; font-size: 14px; width: 20%; }
+        .motor-data-table .value { font-weight: 600; color: #1a1a2e; font-size: 15px; width: 30%; }
+    </style>
+</head>
+<body class="bg-light">
+<!-- ================= NAVBAR RESPONSIVO ================= -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow">
+    <div class="container-fluid">
+        <!-- Logo -->
+        <a class="navbar-brand fw-bold" href="index.html">
+            <i class="bi bi-lightning-charge-fill"></i> SDLA
+        </a>
+
+        <!-- Botón de hamburguesa (para móviles) -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Menú colapsable -->
+        <div class="collapse navbar-collapse" id="navbar">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="index.html"><i class="bi bi-house-fill"></i> Inicio</a></li>
+                <li class="nav-item"><a class="nav-link" href="motores.html"><i class="bi bi-gear-fill"></i> Motores</a></li>
+                <li class="nav-item"><a class="nav-link" href="mantenimiento.html"><i class="bi bi-tools"></i> Mantenimiento</a></li>
+                <li class="nav-item"><a class="nav-link" href="megados.html"><i class="bi bi-clipboard-data-fill"></i> Megados</a></li>
+
+                <!-- Menú desplegable de Áreas -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-building"></i> Áreas
+                    </a>
+                    <ul class="dropdown-menu" id="menuAreas">
+                        <!-- Se llena dinámicamente con api.js -->
+                    </ul>
+                </li>
+
+                <!-- Menú de Usuarios (Se oculta si no es Admin) -->
+                <li class="nav-item" id="menuUsuarios" style="display: none;">
+                    <a class="nav-link" href="usuarios.html"><i class="bi bi-person-gear"></i> Usuarios</a>
+                </li>
+            </ul>
+
+            <!-- Perfil de Usuario (Derecha) -->
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle text-white" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle"></i>
+                        <span id="nombreUsuarioNav">Usuario</span>
+                        <span class="badge bg-warning text-dark ms-1" id="rolUsuarioNav">Rol</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a class="dropdown-item text-danger" href="#" onclick="cerrarSesion()">
+                                <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<!-- ================= FIN NAVBAR ================= -->
+
+<div class="container-fluid px-4 mt-4">
+    <!-- HEADER DEL MOTOR -->
+    <div class="motor-header shadow">
+        <div class="row align-items-center">
+            <div class="col-md-12">
+                <div class="motor-code" id="motorCodigo">Cargando...</div>
+                <div class="motor-name" id="motorEquipo">Cargando...</div>
+                <div class="mt-2" id="headerEstado"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLA DE TODAS LAS CARACTERÍSTICAS -->
+    <div class="info-card card p-4">
+        <h6 class="text-uppercase text-muted fw-bold mb-3"><i class="bi bi-info-circle-fill text-primary"></i> Información Técnica Completa</h6>
+        <table class="motor-data-table w-100">
+            <tbody>
+            <!-- Fila 1 -->
+            <tr>
+                <td class="label">Código de Equipo</td>
+                <td class="value" id="infoCodigo">-</td>
+                <td class="label">Nombre del Equipo</td>
+                <td class="value" id="infoEquipo">-</td>
+            </tr>
+            <!-- Fila 2 -->
+            <tr>
+                <td class="label">Área</td>
+                <td class="value" id="infoArea">-</td>
+                <td class="label">Estado Operativo</td>
+                <td class="value" id="infoEstado">-</td>
+            </tr>
+            <!-- Fila 3 -->
+            <tr>
+                <td class="label">Marca</td>
+                <td class="value" id="infoMarca">-</td>
+                <td class="label">Modelo</td>
+                <td class="value" id="infoModelo">-</td>
+            </tr>
+            <!-- Fila 4 -->
+            <tr>
+                <td class="label">Potencia (HP)</td>
+                <td class="value" id="infoPotencia">-</td>
+                <td class="label">Potencia (kW)</td>
+                <td class="value" id="infoPotenciaKw">-</td>
+            </tr>
+            <!-- Fila 5 -->
+            <tr>
+                <td class="label">Voltaje</td>
+                <td class="value" id="infoVoltaje">-</td>
+                <td class="label">Amperaje</td>
+                <td class="value" id="infoAmperaje">-</td>
+            </tr>
+            <!-- Fila 6 -->
+            <tr>
+                <td class="label">RPM</td>
+                <td class="value" id="infoRPM">-</td>
+                <td class="label">Frecuencia (Hz)</td>
+                <td class="value" id="infoFrecuencia">-</td>
+            </tr>
+            <!-- Fila 7 -->
+            <tr>
+                <td class="label">¿Tiene VFD?</td>
+                <td class="value" id="infoTieneVfd">-</td>
+                <td class="label">Tipo de Arranque</td>
+                <td class="value" id="infoTipoArranque">-</td>
+            </tr>
+            <!-- Fila 8 -->
+            <tr>
+                <td class="label">Fabricante VFD</td>
+                <td class="value" id="infoFabVfd">-</td>
+                <td class="label">Modelo VFD</td>
+                <td class="value" id="infoModVfd">-</td>
+            </tr>
+            <!-- Fila 9 -->
+            <tr>
+                <td class="label">Observaciones</td>
+                <td class="value" id="infoObservaciones" colspan="3">-</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- SECCIÓN MEGADOS -->
+    <div class="mt-5">
+        <div class="section-title">
+            <div><i class="bi bi-clock-history"></i> Historial de Megados (Aislamiento)</div>
+            <button class="btn btn-success btn-sm" onclick="abrirModalMegado()"><i class="bi bi-plus-circle"></i> Nuevo Megado</button>
+        </div>
+        <div class="table-responsive bg-white rounded shadow-sm p-3 mb-4">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-primary">
+                <tr><th>#</th><th>Fecha</th><th>Voltaje</th><th>L1-T (MΩ)</th><th>L2-T (MΩ)</th><th>L3-T (MΩ)</th></tr>
+                </thead>
+                <tbody id="tablaMegados"></tbody>
+            </table>
+        </div>
+        <div class="bg-white p-3 rounded shadow-sm">
+            <div class="chart-container"><canvas id="graficoTendencia"></canvas></div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN VIBRACIONES -->
+    <div class="mt-5 mb-5">
+        <div class="section-title">
+            <div><i class="bi bi-activity"></i> Historial de Vibraciones</div>
+            <button class="btn btn-warning btn-sm text-dark" onclick="abrirModalVibracion()"><i class="bi bi-plus-circle"></i> Nueva Vibración</button>
+        </div>
+        <div class="table-responsive bg-white rounded shadow-sm p-3 mb-4">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-warning">
+                <tr><th>#</th><th>Fecha</th><th>RPM</th><th>LL-H</th><th>LL-V</th><th>LL-A</th><th>LA-H</th><th>LA-V</th><th>LA-A</th></tr>
+                </thead>
+                <tbody id="tablaVibraciones"></tbody>
+            </table>
+        </div>
+        <div class="bg-white p-3 rounded shadow-sm">
+            <div class="chart-container"><canvas id="graficoVibraciones"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL MEGADO -->
+<div class="modal fade" id="modalMegado" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Nuevo Megado</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formMegado">
+                    <div class="mb-3"><label class="form-label">Fecha *</label><input type="date" id="fecha_megado" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label">Voltaje Prueba (V)</label><input type="number" id="voltaje_prueba" class="form-control" value="500"></div>
+                    <div class="row g-2">
+                        <div class="col-4"><label class="form-label">L1-T (MΩ)</label><input type="number" step="0.01" id="l1_t" class="form-control"></div>
+                        <div class="col-4"><label class="form-label">L2-T (MΩ)</label><input type="number" step="0.01" id="l2_t" class="form-control"></div>
+                        <div class="col-4"><label class="form-label">L3-T (MΩ)</label><input type="number" step="0.01" id="l3_t" class="form-control"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button class="btn btn-success" onclick="guardarMegado()">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL VIBRACION -->
+<div class="modal fade" id="modalVibracion" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title">Nueva Vibración</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formVibracion">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6"><label class="form-label">Fecha</label><input type="date" id="fecha_vibracion" class="form-control"></div>
+                        <div class="col-md-6"><label class="form-label">RPM</label><input type="number" id="rpm" class="form-control"></div>
+                    </div>
+                    <h6 class="fw-bold mt-3">Lado Libre</h6>
+                    <div class="row g-2 mb-3">
+                        <div class="col-4"><label class="form-label">H</label><input type="number" step="0.01" id="ll_h" class="form-control"></div>
+                        <div class="col-4"><label class="form-label">V</label><input type="number" step="0.01" id="ll_v" class="form-control"></div>
+                        <div class="col-4"><label class="form-label">A</label><input type="number" step="0.01" id="ll_a" class="form-control"></div>
+                    </div>
+                    <h6 class="fw-bold mt-3">Lado Acople</h6>
+                    <div class="row g-2">
+                        <div class="col-4"><label class="form-label">H</label><input type="number" step="0.01" id="la_h" class="form-control"></div>
+                        <div class="col-4"><label class="form-label">V</label><input type="number" step="0.01" id="la_v" class="form-control"></div>
+                        <div class="col-4"><label class="form-label">A</label><input type="number" step="0.01" id="la_a" class="form-control"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button class="btn btn-warning text-dark" onclick="guardarVibracion()">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/motor.js"></script>
+</body>
+</html>
