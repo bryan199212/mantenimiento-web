@@ -1,25 +1,10 @@
-# Archivos de compilación
+# Ignorar archivos de compilación y entornos
 target/
 *.class
 *.jar
-
-# IDEs
 .idea/
 .vscode/
 *.iml
-
-# Archivos del sistema
 .DS_Store
 Thumbs.db
-
-# Otros proyectos que no queremos subir
-SistemaAlmacen/
-SistemaMotoresV2/
-agenda-contactos/
-crud/
-ferrogestion/
-gestion-empleados.backend/
-inventario/
-libreria/
-proyecto-gitflow/
-gestion-motores/
+HELP.md
